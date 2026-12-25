@@ -15,6 +15,10 @@ COPY --from=docker-gen /usr/local/bin/docker-gen /usr/local/bin/
 
 ENV DOCKER_HOST=unix:///var/run/docker.sock
 ENV NGINX_PROXY_CONTAINER=proxy
+ENV RSA_CA_KEY_LENGTH=2048
+ENV RSA_CA_KEY_MD=sha256
+ENV RSA_KEY_LENGTH=2048
+ENV RSA_KEY_MD=sha256
 ENV EXPIRATION=3650
 
 ENTRYPOINT [ "/bin/bash", "/app/entrypoint.sh" ]
