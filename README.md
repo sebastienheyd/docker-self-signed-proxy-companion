@@ -80,8 +80,10 @@ services:
         restart: always
         image: sebastienheyd/self-signed-proxy-companion
         environment:
+            CA_CERT_KEY_TYPE: "rsa"
             CA_CERT_KEY_LENGTH: 4096
             CA_CERT_KEY_MD: "sha512"
+            CERT_KEY_TYPE: "rsa"
             CERT_KEY_LENGTH: 4096
             CERT_KEY_MD: "sha512"
         volumes:
@@ -134,10 +136,10 @@ networks:
 | --- | --- | --- |
 | CA_CERT_KEY_TYPE | rsa | Key type of CA certificate |
 | CA_CERT_KEY_LENGTH | 4096 | Key length of CA certificate |
-| CA_CERT_KEY_MD | sha256 | Message Digest for CA certificate |
+| CA_CERT_KEY_MD | sha512 | Message Digest for CA certificate |
 | CERT_KEY_TYPE | rsa | Certificate key type |
 | CERT_KEY_LENGTH | 4096 | Key length of certificate |
-| CERT_KEY_MD | sha256 | Message Digest for certificate |
+| CERT_KEY_MD | sha512 | Message Digest for certificate |
 
 ### Example settings for elliptic curve ciphers
 | Variable | Default value | Description |
