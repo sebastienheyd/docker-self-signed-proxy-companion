@@ -80,10 +80,10 @@ services:
         restart: always
         image: sebastienheyd/self-signed-proxy-companion
         environment:
-            RSA_CA_KEY_LENGTH: 4096
-            RSA_CA_KEY_MD: "sha512"
-            RSA_KEY_LENGTH: 4096
-            RSA_KEY_MD: "sha512"
+            CA_CERT_KEY_LENGTH: 4096
+            CA_CERT_KEY_MD: "sha512"
+            CERT_KEY_LENGTH: 4096
+            CERT_KEY_MD: "sha512"
         volumes:
             - /var/run/docker.sock:/var/run/docker.sock:ro
             - ./certs:/etc/nginx/certs:rw
@@ -120,12 +120,34 @@ networks:
 | Variable | Default value | Description |
 | --- | --- | --- |
 | NGINX_PROXY_CONTAINER | proxy | nginxproxy/nginx-proxy container name |
-| RSA_CA_KEY_LENGTH | 2048 | Key length of CA certificate |
-| RSA_CA_KEY_MD | sha256 | Message Digest for CA certificate |
-| RSA_KEY_LENGTH | 2048 | Key length of RSA certificate |
-| RSA_KEY_MD | sha256 | Message Digest for RSA certificate |
+| CA_CERT_KEY_TYPE | rsa | Key type of CA certificate |
+| CA_CERT_KEY_LENGTH | 2048 | Key length of CA certificate |
+| CA_CERT_KEY_MD | sha256 | Message Digest for CA certificate |
+| CERT_KEY_TYPE | rsa | Certificate key type |
+| CERT_KEY_LENGTH | 2048 | Key length of certificate |
+| CERT_KEY_MD | sha256 | Message Digest for certificate |
 | EXPIRATION | 3650 | Certificates validity period (in days) |
 | DOCKER_HOST | unix:///var/run/docker.sock | Path to the docker sock in current container |
+
+### Example settings for rsa4096
+| Variable | Default value | Description |
+| --- | --- | --- |
+| CA_CERT_KEY_TYPE | rsa | Key type of CA certificate |
+| CA_CERT_KEY_LENGTH | 4096 | Key length of CA certificate |
+| CA_CERT_KEY_MD | sha256 | Message Digest for CA certificate |
+| CERT_KEY_TYPE | rsa | Certificate key type |
+| CERT_KEY_LENGTH | 4096 | Key length of certificate |
+| CERT_KEY_MD | sha256 | Message Digest for certificate |
+
+### Example settings for elliptic curve ciphers
+| Variable | Default value | Description |
+| --- | --- | --- |
+| CA_CERT_KEY_TYPE | secp384r1 | Key type of CA certificate |
+| CA_CERT_KEY_LENGTH | 384 | Key length of CA certificate |
+| CA_CERT_KEY_MD | SHA384 | Message Digest for CA certificate |
+| CERT_KEY_TYPE | secp384r1 | Certificate key type |
+| CERT_KEY_LENGTH | 384 | Key length of certificate |
+| CERT_KEY_MD | SHA384 | Message Digest for certificate |
 
 ## Trust self-signed certificates
 
