@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 
 reload_nginx=false
+do_debug_log=false
+function debug_cmd {
+    local cmd="$@"
+    if [ "$do_debug_log" == "true" ]; then
+        echo "$(date "+%Y/%m/%d %T") $cmd" | tee -a /debug.log
+    fi
+    $cmd
+}
+set -e
 
 {{ range $hosts, $containers := groupBy $ "Env.SELF_SIGNED_HOST" }}
 
 {{ range $host := split $hosts "," }}
 
 {{ $host := trim $host }}
+
 if [ ! -f "/etc/nginx/certs/{{ $host }}.crt" ]; then
     echo "=== Generating self-signed certificate for {{ $host }} ================"
 
@@ -15,10 +25,19 @@ if [ ! -f "/etc/nginx/certs/{{ $host }}.crt" ]; then
     keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment
     subjectAltName = @alt_names
     [alt_names]
-    DNS.1={{ $host }}" > "/etc/nginx/certs/{{ $host }}.ext"
+    DNS.1={{ $host }}
+    URI.1=https://{{ $host }}
+    URI.2=http://{{ $host }}" > "/etc/nginx/certs/{{ $host }}.ext"
 
-    openssl req -new -sha256 -nodes -out "/etc/nginx/certs/{{ $host }}.csr" -newkey rsa:2048 -keyout "/etc/nginx/certs/{{ $host }}.key" -subj "/CN={{ $host }}"
-    openssl x509 -req -in "/etc/nginx/certs/{{ $host }}.csr" -CA /etc/nginx/certs/nginx-proxy-ca.crt -CAkey /etc/nginx/certs/nginx-proxy-ca.key -CAcreateserial -out "/etc/nginx/certs/{{ $host }}.crt" -days EXPIRATION -sha256 -extfile "/etc/nginx/certs/{{ $host }}.ext"
+    if [ "$CERT_KEY_TYPE" == "rsa" ]; then
+        openssl req -new -$CERT_KEY_MD -nodes -out "/etc/nginx/certs/{{ $host }}.csr" -newkey rsa:$CERT_KEY_LENGTH -keyout "/etc/nginx/certs/{{ $host }}.key" -subj "/CN={{ $host }}"
+        openssl x509 -req -in "/etc/nginx/certs/{{ $host }}.csr" -CA /etc/nginx/certs/nginx-proxy-ca.crt -CAkey /etc/nginx/certs/nginx-proxy-ca.key -CAcreateserial -out "/etc/nginx/certs/{{ $host }}.crt" -days EXPIRATION -$CERT_KEY_MD -extfile "/etc/nginx/certs/{{ $host }}.ext"
+    else
+        openssl ecparam -genkey -name ${CERT_KEY_TYPE} -out "/etc/nginx/certs/{{ $host }}.key"
+        openssl req -new -${CERT_KEY_MD} -key "/etc/nginx/certs/{{ $host }}.key" -nodes -out "/etc/nginx/certs/{{ $host }}.csr" -subj "/CN={{ $host }}"
+        openssl x509 -req -${CERT_KEY_MD} -extfile "/etc/nginx/certs/{{ $host }}.ext" -days EXPIRATION -in "/etc/nginx/certs/{{ $host }}.csr" -CA "/etc/nginx/certs/nginx-proxy-ca.crt" -CAkey "/etc/nginx/certs/nginx-proxy-ca.key" -CAcreateserial -out "/etc/nginx/certs/{{ $host }}.crt"
+        #openssl x509 -req -in "/etc/nginx/certs/{{ $host }}.csr" -CA /etc/nginx/certs/nginx-proxy-ca.crt -CAkey /etc/nginx/certs/nginx-proxy-ca.key -CAcreateserial -out "/etc/nginx/certs/{{ $host }}.crt" -days EXPIRATION -$CERT_KEY_MD -key "/etc/nginx/certs/{{ $host }}.key"
+    fi
 
     rm "/etc/nginx/certs/{{ $host }}.ext" "/etc/nginx/certs/{{ $host }}.csr" /etc/nginx/certs/nginx-proxy-ca.srl
 
